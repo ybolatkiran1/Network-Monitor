@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "Hy2CORhMQtH+2nPnykQo6g+PmuoUscUA4AJ0i3kiPp0=",
+  "Source": "networkmonitor-api",
+  "BasePath": "_content/networkmonitor-api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}

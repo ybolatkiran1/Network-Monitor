@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canlı İzleme - Ağ İzleme Paneli</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light me-3" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-network-wired me-2 text-primary"></i>
+                Ağ İzleme Paneli
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <div class="avatar-circle me-2">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span id="currentUser">Admin</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="profile.html">
+                            <i class="fas fa-user me-2"></i>Profil
+                        </a></li>
+                        <li><a class="dropdown-item" href="settings.html">
+                            <i class="fas fa-cog me-2"></i>Ayarlar
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Çıkış
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="text-white mb-0">Menü</h5>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="dashboard.html">
+                <i class="fas fa-tachometer-alt me-3"></i>Ana Panel
+            </a>
+            <a class="nav-link" href="devices.html">
+                <i class="fas fa-server me-3"></i>Cihaz Yönetimi
+            </a>
+            <a class="nav-link" href="myDevices.html">
+                <i class="fas fa-desktop me-3"></i>Cihazlarım
+            </a>
+            <a class="nav-link" href="users.html">
+                <i class="fas fa-users me-3"></i>Kullanıcı Yönetimi
+            </a>
+            <a class="nav-link" href="logs.html">
+                <i class="fas fa-list-alt me-3"></i>Log Yönetimi
+            </a>
+            <a class="nav-link active" href="monitoring.html">
+                <i class="fas fa-eye me-3"></i>Canlı İzleme
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <h1 class="page-title">Canlı İzleme</h1>
+        <p class="text-muted">Bu sayfada canlı cihaz izleme ve alarm bildirimleri görüntülenecek.</p>
+        
+        <!-- Real-time monitoring grid -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h5 class="mb-0">Canlı Cihaz Durumu</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="device-status-card device-online">
+                                    <div class="device-status-icon">
+                                        <i class="fas fa-server fa-2x"></i>
+                                    </div>
+                                    <h6 class="device-name">Server-01</h6>
+                                    <span class="device-status">Online</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="device-status-card device-offline">
+                                    <div class="device-status-icon">
+                                        <i class="fas fa-network-wired fa-2x"></i>
+                                    </div>
+                                    <h6 class="device-name">Switch-02</h6>
+                                    <span class="device-status">Offline</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="device-status-card device-warning">
+                                    <div class="device-status-icon">
+                                        <i class="fas fa-router fa-2x"></i>
+                                    </div>
+                                    <h6 class="device-name">Router-03</h6>
+                                    <span class="device-status">High Latency</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="device-status-card device-online">
+                                    <div class="device-status-icon">
+                                        <i class="fas fa-firewall fa-2x"></i>
+                                    </div>
+                                    <h6 class="device-name">Firewall-01</h6>
+                                    <span class="device-status">Online</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="device-status-card device-online">
+                                    <div class="device-status-icon">
+                                        <i class="fas fa-wifi fa-2x"></i>
+                                    </div>
+                                    <h6 class="device-name">AP-01</h6>
+                                    <span class="device-status">Online</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="device-status-card device-warning">
+                                    <div class="device-status-icon">
+                                        <i class="fas fa-server fa-2x"></i>
+                                    </div>
+                                    <h6 class="device-name">Server-02</h6>
+                                    <span class="device-status">High CPU</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h5 class="mb-0">Alarm Bildirimleri</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <div class="alert alert-danger">
+                            <strong>KRITIK:</strong> Switch-02 yanıt vermiyor
+                            <br><small class="text-muted">14:30 - 5 dakika önce</small>
+                        </div>
+                        <div class="alert alert-warning">
+                            <strong>UYARI:</strong> Router-03 yavaş yanıt
+                            <br><small class="text-muted">14:25 - 10 dakika önce</small>
+                        </div>
+                        <div class="alert alert-info">
+                            <strong>BİLGİ:</strong> Server-02 CPU kullanımı %85
+                            <br><small class="text-muted">14:20 - 15 dakika önce</small>
+                        </div>
+                        <div class="alert alert-success">
+                            <strong>ÇÖZÜLDÜ:</strong> Server-01 yeniden online
+                            <br><small class="text-muted">14:15 - 20 dakika önce</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Traffic Monitor -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h5 class="mb-0">Ağ Trafiği Canlı İzleme</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <div class="row">
+                            <div class="col-md-3 text-center mb-3">
+                                <div class="stat-card stat-card-primary">
+                                    <div class="stat-card-body">
+                                        <div class="stat-label">Gelen Trafik</div>
+                                        <div class="stat-number" id="incomingTraffic">125</div>
+                                        <div class="stat-unit">Mbps</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-center mb-3">
+                                <div class="stat-card stat-card-success">
+                                    <div class="stat-card-body">
+                                        <div class="stat-label">Giden Trafik</div>
+                                        <div class="stat-number" id="outgoingTraffic">89</div>
+                                        <div class="stat-unit">Mbps</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-center mb-3">
+                                <div class="stat-card stat-card-warning">
+                                    <div class="stat-card-body">
+                                        <div class="stat-label">Paket Kaybı</div>
+                                        <div class="stat-number" id="packetLoss">0.2</div>
+                                        <div class="stat-unit">%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 text-center mb-3">
+                                <div class="stat-card stat-card-info">
+                                    <div class="stat-card-body">
+                                        <div class="stat-label">Aktif Bağlantı</div>
+                                        <div class="stat-number" id="activeConnections">156</div>
+                                        <div class="stat-unit">Bağlantı</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script>
+        // Check login status
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Update current user
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('currentUser').textContent = currentUser;
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Setup sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        // Real-time monitoring simulation
+        function updateMonitoringData() {
+            // Update traffic stats
+            const incomingTraffic = document.getElementById('incomingTraffic');
+            const outgoingTraffic = document.getElementById('outgoingTraffic');
+            const packetLoss = document.getElementById('packetLoss');
+            const activeConnections = document.getElementById('activeConnections');
+
+            if (incomingTraffic) {
+                const currentValue = parseInt(incomingTraffic.textContent);
+                const newValue = currentValue + Math.floor(Math.random() * 20) - 10;
+                incomingTraffic.textContent = Math.max(50, Math.min(200, newValue));
+            }
+
+            if (outgoingTraffic) {
+                const currentValue = parseInt(outgoingTraffic.textContent);
+                const newValue = currentValue + Math.floor(Math.random() * 15) - 8;
+                outgoingTraffic.textContent = Math.max(30, Math.min(150, newValue));
+            }
+
+            if (packetLoss) {
+                const currentValue = parseFloat(packetLoss.textContent);
+                const newValue = currentValue + (Math.random() * 0.4) - 0.2;
+                packetLoss.textContent = Math.max(0, Math.min(2, newValue)).toFixed(1);
+            }
+
+            if (activeConnections) {
+                const currentValue = parseInt(activeConnections.textContent);
+                const newValue = currentValue + Math.floor(Math.random() * 10) - 5;
+                activeConnections.textContent = Math.max(100, Math.min(200, newValue));
+            }
+
+            // Simulate device status changes
+            const deviceCards = document.querySelectorAll('.device-status-card');
+            deviceCards.forEach(card => {
+                if (Math.random() < 0.05) { // 5% chance to change status
+                    const currentClass = card.className;
+                    if (currentClass.includes('device-online')) {
+                        card.className = 'device-status-card device-warning';
+                        card.querySelector('.device-status').textContent = 'High Latency';
+                    } else if (currentClass.includes('device-warning')) {
+                        card.className = 'device-status-card device-online';
+                        card.querySelector('.device-status').textContent = 'Online';
+                    }
+                }
+            });
+        }
+
+        // Start real-time updates
+        setInterval(updateMonitoringData, 3000); // Update every 3 seconds
+    </script>
+</body>
+</html>

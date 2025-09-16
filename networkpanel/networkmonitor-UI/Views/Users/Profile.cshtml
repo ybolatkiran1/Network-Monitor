@@ -1,0 +1,131 @@
+@model networkmonitor_UI.Dtos.UserDTOs.UpdateUserDto
+@using networkmonitor_UI.Extensions
+@{
+    ViewData["Title"] = "Profil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var currentUser = ViewBag.CurrentUser as networkmonitor_UI.Dtos.UserDTOs.UserDto;
+}
+
+<div class="main-content" id="mainContent">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Profil Bilgileri</h1>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Profil Bilgileri -->
+        <div class="col-lg-8">
+            <div class="content-card mb-4">
+                <div class="content-card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-user me-2 text-primary"></i>
+                        Profil Bilgileri
+                    </h5>
+                    
+                    <form method="post" action="@Url.Action("UpdateProfile", "Users")">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="Username" class="form-label">Kullanıcı Adı</label>
+                                <input type="text" class="form-control" id="Username" value="@currentUser?.Username" readonly>
+                                <div class="form-text">Kullanıcı adı değiştirilemez</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="Role" class="form-label">Rol</label>
+                                <input type="text" class="form-control" id="Role" value="@currentUser?.Role.ToString()" readonly>
+                                <div class="form-text">Rol değiştirilemez</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="Email" class="form-label">E-posta Adresi *</label>
+                            <input type="email" class="form-control" id="Email" name="Email" value="@Model.Email" required>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="CreatedAt" class="form-label">Kayıt Tarihi</label>
+                                <input type="text" class="form-control" id="CreatedAt" value="@(currentUser?.CreatedAt.ToTurkeyTime().ToString("dd.MM.yyyy HH:mm") ?? "Bilinmiyor")" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="LastLoginAt" class="form-label">Son Giriş</label>
+                                <input type="text" class="form-control" id="LastLoginAt" value="@(currentUser?.LastLoginAt.ToTurkeyTime().ToString("dd.MM.yyyy HH:mm") ?? "Bilinmiyor")" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Güncelle
+                            </button>
+                            <a href="@Url.Action("ChangeMyPassword", "Users")" class="btn btn-warning">
+                                <i class="fas fa-key me-2"></i>Şifre Değiştir
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profil Özeti -->
+        <div class="col-lg-4">
+            <div class="content-card mb-4">
+                <div class="content-card-body text-center">
+                    <div class="avatar-circle mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h5 class="mb-1">@currentUser?.Username</h5>
+                    <p class="text-muted mb-3">@currentUser?.Role.ToString()</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="@Url.Action("ChangeMyPassword", "Users")" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-key me-2"></i>Şifre Değiştir
+                        </a>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-home me-2"></i>Ana Sayfaya Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hızlı İstatistikler -->
+            <div class="content-card">
+                <div class="content-card-body">
+                    <h6 class="card-title mb-3">
+                        <i class="fas fa-chart-pie me-2 text-info"></i>
+                        Hesap Bilgileri
+                    </h6>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Durum:</span>
+                        <span class="badge bg-success">Aktif</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

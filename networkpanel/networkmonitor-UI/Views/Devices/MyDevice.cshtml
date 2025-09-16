@@ -1,0 +1,279 @@
+@model List<networkmonitor_UI.Dtos.DeviceDtos>
+@using networkmonitor_UI.Extensions
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="main-content" id="mainContent">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Cihaz Yönetimi</h1>
+        <a href="@Url.Action("Create", "Devices")" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Yeni Cihaz Ekle
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filters -->
+    <div class="content-card mb-4">
+        <div class="content-card-body">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                        <option value="Unknown">Bilinmiyor</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" class="form-control" placeholder="Cihaz adı veya IP adresi ara..." id="deviceSearch">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-primary w-100" onclick="refreshDevices()">
+                        <i class="fas fa-sync-alt me-2"></i>Yenile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Device Table -->
+    <div class="content-card">
+        <div class="content-card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th style="color: #f8fafc !important;">Durum</th>
+                            <th style="color: #f8fafc !important;">Cihaz Adı</th>
+                            <th style="color: #f8fafc !important;">IP Adresi</th>
+                            <th style="color: #f8fafc !important;">Açıklama</th>
+                            <th style="color: #f8fafc !important;">Son Ping</th>
+                            <th style="color: #f8fafc !important;">Son Görülme</th>
+                            <th style="color: #f8fafc !important;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deviceTableBody">
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var device in Model)
+                            {
+                                <tr data-device-id="@device.Id">
+                                    <td>
+                                        <span class="status-indicator status-@device.Status.ToString().ToLower()"></span>
+                                        <span class="ms-2">@device.StatusText</span>
+                                    </td>
+                                    <td><strong>@device.Hostname</strong></td>
+                                    <td>@device.IpAddress</td>
+                                    <td>@(string.IsNullOrEmpty(device.Description) ? "-" : device.Description)</td>
+                                    <td>
+                                        @if (device.ResponseTime.HasValue)
+                                        {
+                                            <span class="text-success">@device.ResponseTime ms</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>@device.LastSeenAt.ToTurkeyTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-info" onclick="pingDevice(@device.Id)" title="Ping">
+                                                <i class="fas fa-satellite-dish"></i>
+                                            </button>
+                                            <a href="@Url.Action("Edit", "Devices", new { id = device.Id })" class="btn btn-sm btn-outline-warning" title="Düzenle">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form method="post" action="@Url.Action("Delete","Devices", new { id = device.Id })" style="display:inline" onsubmit="return confirm('Silmek istediğinize emin misiniz?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">
+                                    <i class="fas fa-inbox fa-2x mb-3"></i>
+                                    <p>Henüz cihaz eklenmemiş</p>
+                                    <a href="@Url.Action("Create", "Devices")" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>İlk Cihazı Ekle
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Edit Device Modal -->
+<div class="modal fade" id="editDeviceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cihaz Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editDeviceForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="editDeviceId" name="id">
+                    <div class="mb-3">
+                        <label for="editHostname" class="form-label">Hostname *</label>
+                        <input type="text" class="form-control" id="editHostname" name="Hostname" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDescription" class="form-label">Açıklama</label>
+                        <textarea class="form-control" id="editDescription" name="Description" rows="3" maxlength="500"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editIsActive" name="IsActive">
+                            <label class="form-check-label" for="editIsActive">
+                                Aktif
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteDeviceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cihaz Sil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bu cihazı silmek istediğinizden emin misiniz?</p>
+                <p class="text-muted">Bu işlem geri alınamaz.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteDevice()">Sil</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let deviceToDelete = null;
+
+function refreshDevices() {
+    location.reload();
+}
+
+function pingDevice(deviceId) {
+    fetch(`/Devices/Ping/${deviceId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    }).then(response => {
+        if (response.ok) {
+            location.reload();
+        }
+    });
+}
+
+function editDevice(deviceId) {
+    // Fetch device details and populate modal
+    fetch(`/Devices/Edit/${deviceId}`)
+        .then(response => response.text())
+        .then(html => {
+            // Extract form data from the response
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            document.getElementById('editDeviceId').value = deviceId;
+            document.getElementById('editHostname').value = doc.querySelector('input[name="Hostname"]')?.value || '';
+            document.getElementById('editDescription').value = doc.querySelector('textarea[name="Description"]')?.value || '';
+            document.getElementById('editIsActive').checked = doc.querySelector('input[name="IsActive"]')?.checked || false;
+            
+            document.getElementById('editDeviceForm').action = `/Devices/Edit/${deviceId}`;
+            new bootstrap.Modal(document.getElementById('editDeviceModal')).show();
+        });
+}
+
+function deleteDevice(deviceId) {
+    deviceToDelete = deviceId;
+    new bootstrap.Modal(document.getElementById('deleteDeviceModal')).show();
+}
+
+function confirmDeleteDevice() {
+    if (deviceToDelete) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/Devices/Delete/${deviceToDelete}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Search and filter functionality
+document.getElementById('deviceSearch').addEventListener('input', filterDevices);
+document.getElementById('statusFilter').addEventListener('change', filterDevices);
+
+function filterDevices() {
+    const searchTerm = document.getElementById('deviceSearch').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('#deviceTableBody tr');
+    
+    rows.forEach(row => {
+        const hostname = row.querySelector('td:nth-child(2)')?.textContent.toLowerCase() || '';
+        const ipAddress = row.querySelector('td:nth-child(3)')?.textContent.toLowerCase() || '';
+        const status = row.querySelector('td:nth-child(1)')?.textContent.toLowerCase() || '';
+        
+        const matchesSearch = hostname.includes(searchTerm) || ipAddress.includes(searchTerm);
+        const matchesStatus = !statusFilter || status.includes(statusFilter.toLowerCase());
+        
+        row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+    });
+}
+</script>

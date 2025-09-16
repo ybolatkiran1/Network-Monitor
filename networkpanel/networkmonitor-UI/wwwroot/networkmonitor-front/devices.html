@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cihaz Yönetimi - Ağ İzleme Paneli</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light me-3" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-network-wired me-2 text-primary"></i>
+                Ağ İzleme Paneli
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <div class="avatar-circle me-2">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span id="currentUser">Admin</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="profile.html">
+                            <i class="fas fa-user me-2"></i>Profil
+                        </a></li>
+                        <li><a class="dropdown-item" href="settings.html">
+                            <i class="fas fa-cog me-2"></i>Ayarlar
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Çıkış
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="text-white mb-0">Menü</h5>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="dashboard.html">
+                <i class="fas fa-tachometer-alt me-3"></i>Ana Panel
+            </a>
+            <a class="nav-link active" href="devices.html">
+                <i class="fas fa-server me-3"></i>Cihaz Yönetimi
+            </a>
+            <a class="nav-link" href="myDevices.html">
+                <i class="fas fa-desktop me-3"></i>Cihazlarım
+            </a>
+            <a class="nav-link" href="users.html">
+                <i class="fas fa-users me-3"></i>Kullanıcı Yönetimi
+            </a>
+            <a class="nav-link" href="logs.html">
+                <i class="fas fa-list-alt me-3"></i>Log Yönetimi
+            </a>
+            <a class="nav-link" href="monitoring.html">
+                <i class="fas fa-eye me-3"></i>Canlı İzleme
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="page-title">Cihaz Yönetimi</h1>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDeviceModal">
+                <i class="fas fa-plus me-2"></i>Yeni Cihaz Ekle
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="content-card mb-4">
+            <div class="content-card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">Tüm Durumlar</option>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" placeholder="Cihaz adı veya IP adresi ara..." id="deviceSearch">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100" onclick="refreshDevices()">
+                            <i class="fas fa-sync-alt me-2"></i>Yenile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Table -->
+        <div class="content-card">
+            <div class="content-card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="color: #f8fafc !important;">Durum</th>
+                                <th style="color: #f8fafc !important;">Cihaz Adı</th>
+                                <th style="color: #f8fafc !important;">IP Adresi</th>
+                                <th style="color: #f8fafc !important;">Tür</th>
+                                <th style="color: #f8fafc !important;">Son Ping</th>
+                                <th style="color: #f8fafc !important;">Uptime</th>
+                                <th style="color: #f8fafc !important;">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deviceTableBody">
+                            <tr>
+                                <td><span class="status-indicator status-online"></span></td>
+                                <td><strong>Server-01</strong></td>
+                                <td>192.168.1.100</td>
+                                <td><span class="badge bg-primary">Server</span></td>
+                                <td><span class="text-success">15ms</span></td>
+                                <td>15d 4h</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-info" onclick="pingDevice('192.168.1.100')" title="Ping">
+                                            <i class="fas fa-satellite-dish"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showDeviceDetail(1)" title="Detay">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editDeviceModal" title="Düzenle">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteDevice(1)" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="status-indicator status-offline"></span></td>
+                                <td><strong>Switch-02</strong></td>
+                                <td>192.168.1.101</td>
+                                <td><span class="badge bg-secondary">Switch</span></td>
+                                <td><span class="text-danger">Timeout</span></td>
+                                <td>-</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-info" onclick="pingDevice('192.168.1.101')" title="Ping">
+                                            <i class="fas fa-satellite-dish"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showDeviceDetail(2)" title="Detay">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editDeviceModal" title="Düzenle">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteDevice(2)" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><span class="status-indicator status-warning"></span></td>
+                                <td><strong>Router-03</strong></td>
+                                <td>192.168.1.1</td>
+                                <td><span class="badge bg-warning">Router</span></td>
+                                <td><span class="text-warning">250ms</span></td>
+                                <td>8d 12h</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-sm btn-outline-info" onclick="pingDevice('192.168.1.1')" title="Ping">
+                                            <i class="fas fa-satellite-dish"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showDeviceDetail(3)" title="Detay">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editDeviceModal" title="Düzenle">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteDevice(3)" title="Sil">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <nav class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Önceki</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Sonraki</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Device Modal -->
+    <div class="modal fade" id="addDeviceModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Yeni Cihaz Ekle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label class="form-label">Cihaz Adı</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">IP Adresi</label>
+                            <input type="text" class="form-control" placeholder="192.168.1.100" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Cihaz Türü</label>
+                            <select class="form-select">
+                                <option>Server</option>
+                                <option>Router</option>
+                                <option>Switch</option>
+                                <option>Access Point</option>
+                                <option>Firewall</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Açıklama</label>
+                            <textarea class="form-control" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script>
+        // Check login status
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Update current user
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('currentUser').textContent = currentUser;
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Setup sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        // Device search functionality
+        document.getElementById('deviceSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const deviceRows = document.querySelectorAll('#deviceTableBody tr');
+            
+            deviceRows.forEach(row => {
+                const deviceName = row.querySelector('td:nth-child(2)')?.textContent.toLowerCase();
+                const ipAddress = row.querySelector('td:nth-child(3)')?.textContent.toLowerCase();
+                
+                if (deviceName?.includes(searchTerm) || ipAddress?.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Status filter functionality
+        document.getElementById('statusFilter').addEventListener('change', function(e) {
+            const status = e.target.value;
+            const deviceRows = document.querySelectorAll('#deviceTableBody tr');
+            
+            deviceRows.forEach(row => {
+                const statusIndicator = row.querySelector('.status-indicator');
+                if (!status || statusIndicator.className.includes(status)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+
+        // Device management functions
+        function pingDevice(ipAddress) {
+            alert(`Pinging ${ipAddress}...`);
+            setTimeout(() => {
+                const responseTime = Math.floor(Math.random() * 100) + 10;
+                alert(`${ipAddress} ping: ${responseTime}ms`);
+            }, 2000);
+        }
+
+        function showDeviceDetail(deviceId) {
+            alert(`Cihaz detayları yükleniyor... (ID: ${deviceId})`);
+        }
+
+        function deleteDevice(deviceId) {
+            if (confirm('Bu cihazı silmek istediğinizden emin misiniz?')) {
+                alert(`Cihaz siliniyor... (ID: ${deviceId})`);
+                setTimeout(() => {
+                    alert('Cihaz başarıyla silindi!');
+                }, 1000);
+            }
+        }
+
+        function refreshDevices() {
+            alert('Cihaz listesi yenileniyor...');
+            setTimeout(() => {
+                alert('Cihaz listesi güncellendi!');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>

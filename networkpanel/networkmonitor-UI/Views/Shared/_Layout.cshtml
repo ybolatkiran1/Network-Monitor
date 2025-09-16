@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ağ İzleme Paneli</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/networkmonitor-front/assets/css/style.css?v=2">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light me-3" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-network-wired me-2 text-primary"></i>
+                Ağ İzleme Paneli
+            </a>
+
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <div class="avatar-circle me-2">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        @{ var username = Context.Session.GetString("username") ?? "Kullanıcı"; }
+                        <span id="currentUser">@username</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="@Url.Action("Profile", "Users")">
+                                <i class="fas fa-user-cog me-2"></i>Profil
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="@Url.Action("MyLogs", "Logs")">
+                                <i class="fas fa-user-clock me-2"></i>Benim Loglarım
+                            </a>
+                        </li>
+                        @{ var roleStr = Context.Session.GetString("role") ?? string.Empty; var isAdmin = string.Equals(roleStr, "Admin", StringComparison.OrdinalIgnoreCase); }
+                        @if (isAdmin)
+                        {
+                            <li>
+                                <a class="dropdown-item" href="@Url.Action("Index", "Users")">
+                                    <i class="fas fa-users me-2"></i>Kullanıcı Yönetimi
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                        }
+                        <li>
+                            <a class="dropdown-item text-danger" href="@Url.Action("Logout", "Auth")">
+                                <i class="fas fa-sign-out-alt me-2"></i>Çıkış
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="text-white mb-0">Menü</h5>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")"
+               href="@Url.Action("Index", "Home")">
+                <i class="fas fa-tachometer-alt me-3"></i>Ana Panel
+            </a>
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Devices" && ViewContext.RouteData.Values["Action"]?.ToString() == "MyDevice" ? "active" : "")"
+               href="@Url.Action("MyDevice", "Devices")">
+                <i class="fas fa-server me-3"></i>Cihaz Yönetimi
+            </a>
+            
+            
+            @if (isAdmin)
+            {
+
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Devices" && ViewContext.RouteData.Values["Action"]?.ToString() == "Devices" ? "active" : "")"
+                   href="@Url.Action("Devices", "Devices")">
+                    <i class="fas fa-server me-3"></i>Tüm Cihazlar
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Users" ? "active" : "")"
+                   href="@Url.Action("Index", "Users")">
+                    <i class="fas fa-users me-3"></i>Kullanıcı Yönetimi
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Logs" && ViewContext.RouteData.Values["Action"]?.ToString() != "MyLogs" ? "active" : "")"
+                   href="@Url.Action("Index", "Logs")">
+                    <i class="fas fa-list-alt me-3"></i>Log Yönetimi
+                </a>
+                <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Reports" ? "active" : "")"
+                   href="@Url.Action("Index", "Reports")">
+                    <i class="fas fa-chart-bar me-3"></i>Raporlar
+                </a>
+                
+            }
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyLogs" ? "active" : "")"
+               href="@Url.Action("MyLogs", "Logs")">
+                <i class="fas fa-user-clock me-3"></i>Benim Loglarım
+            </a>
+            
+            
+            <a class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Monitoring" ? "active" : "")"
+               href="@Url.Action("Index", "Monitoring")">
+                <i class="fas fa-eye me-3"></i>Canlı İzleme
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        @RenderBody()
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+    <script>
+        // Sidebar toggle functionality
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainContent').classList.toggle('expanded');
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

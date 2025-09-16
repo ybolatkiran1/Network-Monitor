@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "networkmonitor-api\\networkmonitor-api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "networkmonitor-UI\\networkmonitor-UI.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

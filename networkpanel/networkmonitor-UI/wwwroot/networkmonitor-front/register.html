@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt - Ağ İzleme Paneli</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="login-container d-flex align-items-center justify-content-center">
+        <div class="login-card">
+            <div class="text-center mb-4">
+                <div class="logo-circle mb-3">
+                    <i class="fas fa-user-plus fa-2x text-primary"></i>
+                </div>
+                <h3 class="text-white fw-bold">Kayıt Ol</h3>
+                <p class="text-light">Yeni hesap oluşturun</p>
+            </div>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label for="regUsername" class="form-label text-light">Kullanıcı Adı</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input type="text" class="form-control" id="regUsername" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="regEmail" class="form-label text-light">E-posta</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                        <input type="email" class="form-control" id="regEmail" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="regPassword" class="form-label text-light">Şifre</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="regPassword" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="regPasswordConfirm" class="form-label text-light">Şifre Tekrar</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input type="password" class="form-control" id="regPasswordConfirm" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 btn-lg">Kayıt Ol</button>
+            </form>
+            <div class="text-center mt-3">
+                <a href="login.html" class="text-light text-decoration-none">Zaten hesabınız var mı? Giriş yapın</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+
+            if (username && email && password && password === passwordConfirm) {
+                alert('Kayıt başarılı! Giriş yapabilirsiniz.');
+                window.location.href = 'login.html';
+            } else if (password !== passwordConfirm) {
+                alert('Şifreler eşleşmiyor!');
+            } else {
+                alert('Tüm alanları doldurun!');
+            }
+        });
+    </script>
+</body>
+</html>

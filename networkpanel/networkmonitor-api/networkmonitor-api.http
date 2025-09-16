@@ -1,0 +1,311 @@
+@networkmonitor_api_HostAddress = http://localhost:5118
+@contentType = application/json
+
+# ==========================================
+# 🔐 AUTHENTICATION & USER SETUP
+# ==========================================
+
+### 1. Admin Kullanıcı Oluştur
+POST {{networkmonitor_api_HostAddress}}/api/users
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "Admin123!",
+  "email": "admin@networkmonitor.com",
+  "role": 1
+}
+
+### 2. Normal Kullanıcı Oluştur
+POST {{networkmonitor_api_HostAddress}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "user",
+  "password": "NewUser123!",
+  "email": "user@networkmonitor.com"
+}
+
+### 3. Admin Girişi
+# @name adminLogin
+POST {{networkmonitor_api_HostAddress}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "Admin123!"
+}
+
+### 4. Normal Kullanıcı Girişi
+# @name userLogin
+POST {{networkmonitor_api_HostAddress}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "user",
+  "password": "NewUser123!"
+}
+
+# ==========================================
+# 👑 ADMIN COMPLETE SCENARIO
+# ==========================================
+
+### 5. Admin: Tüm Kullanıcıları Listele
+GET {{networkmonitor_api_HostAddress}}/api/users
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 6. Admin: Cihaz Ekle
+POST {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "ipAddress": "192.168.1.100",
+  "hostname": "admin-server-1",
+  "description": "Admin tarafından eklenen sunucu"
+}
+
+### 7. Admin: Başka Cihaz Ekle
+POST {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "ipAddress": "192.168.1.101",
+  "hostname": "admin-server-2",
+  "description": "İkinci admin sunucusu"
+}
+
+### 8. Admin: Tüm Cihazları Listele
+GET {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 9. Admin: Cihaz Ping Testi
+POST {{networkmonitor_api_HostAddress}}/api/devices/1/ping
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 10. Admin: Cihaz Güncelle
+PUT {{networkmonitor_api_HostAddress}}/api/devices/1
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "hostname": "updated-admin-server",
+  "description": "Güncellenmiş admin sunucusu",
+  "isActive": true
+}
+
+### 11. Admin: Tüm Logları Listele
+GET {{networkmonitor_api_HostAddress}}/api/logs?pageNumber=1&pageSize=20
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 12. Admin: Log İstatistikleri
+GET {{networkmonitor_api_HostAddress}}/api/logs/stats
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 13. Admin: Excel Raporu İndir
+GET {{networkmonitor_api_HostAddress}}/api/reports/export/excel?fromDate=2024-01-01&toDate=2024-12-31
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 14. Admin: Kullanıcı Güncelle
+PUT {{networkmonitor_api_HostAddress}}/api/users/2
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "email": "updated.user@networkmonitor.com",
+  "role": 0
+}
+
+# ==========================================
+# 👤 USER COMPLETE SCENARIO
+# ==========================================
+
+### 15. User: Kendi Bilgilerini Getir
+GET {{networkmonitor_api_HostAddress}}/api/auth/me
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 16. User: Kendi Cihazlarını Listele
+GET {{networkmonitor_api_HostAddress}}/api/devices/user
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 17. User: Cihaz Ekle
+POST {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{userLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "ipAddress": "192.168.1.200",
+  "hostname": "user-pc",
+  "description": "Kullanıcının kişisel bilgisayarı"
+}
+
+### 18. User: Kendi Cihazını Ping Test Et
+POST {{networkmonitor_api_HostAddress}}/api/devices/3/ping
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 19. User: Kendi Cihazını Güncelle
+PUT {{networkmonitor_api_HostAddress}}/api/devices/3
+Authorization: Bearer {{userLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "hostname": "updated-user-pc",
+  "description": "Güncellenmiş kullanıcı bilgisayarı"
+}
+
+### 20. User: Kendi Loglarını Görüntüle
+GET {{networkmonitor_api_HostAddress}}/api/logs/user/2
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 21. User: Son Logları Görüntüle
+GET {{networkmonitor_api_HostAddress}}/api/logs/recent
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 22. User: Şifre Değiştir
+POST {{networkmonitor_api_HostAddress}}/api/users/2/change-password
+Authorization: Bearer {{userLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "currentPassword": "User123!",
+  "newPassword": "NewUser123!"
+}
+
+# ==========================================
+# 🧪 COMPREHENSIVE TESTING
+# ==========================================
+
+### 23. Filtreli Log Arama
+GET {{networkmonitor_api_HostAddress}}/api/logs?fromDate=2024-01-01&toDate=2024-12-31&eventType=0&pageSize=10
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 24. Belirli Cihazın Logları
+GET {{networkmonitor_api_HostAddress}}/api/logs/device/1
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 25. Manuel Log Ekleme
+POST {{networkmonitor_api_HostAddress}}/api/logs
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "deviceId": 1,
+  "eventType": 0,
+  "details": "Manuel test logu - admin tarafından",
+  "userId": 1
+}
+
+# ==========================================
+# ❌ ERROR TESTING
+# ==========================================
+
+### 26. Geçersiz Token Testi
+GET {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer invalid_token_here
+
+### 27. Yetkisiz Erişim Testi (User ile Admin endpoint'ine)
+GET {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 28. Geçersiz Veri ile Cihaz Ekleme
+POST {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{userLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "ipAddress": "invalid_ip_address",
+  "hostname": "",
+  "description": ""
+}
+
+### 29. Mevcut IP ile Cihaz Ekleme (Duplicate)
+POST {{networkmonitor_api_HostAddress}}/api/devices
+Authorization: Bearer {{userLogin.response.body.data.token}}
+Content-Type: {{contentType}}
+
+{
+  "ipAddress": "192.168.1.100",
+  "hostname": "duplicate-device",
+  "description": "Aynı IP ile cihaz ekleme testi"
+}
+
+# ==========================================
+# 📊 PERFORMANCE & STRESS TESTING
+# ==========================================
+
+### 30. Büyük Sayfa Boyutu Testi
+GET {{networkmonitor_api_HostAddress}}/api/logs?pageSize=1000
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 31. Geniş Tarih Aralığı Testi
+GET {{networkmonitor_api_HostAddress}}/api/logs?fromDate=2020-01-01&toDate=2024-12-31
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 32. Çoklu Cihaz Ping Testi
+POST {{networkmonitor_api_HostAddress}}/api/devices/1/ping
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+POST {{networkmonitor_api_HostAddress}}/api/devices/2/ping
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+POST {{networkmonitor_api_HostAddress}}/api/devices/3/ping
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+# ==========================================
+# 🔄 TOKEN REFRESH & SESSION TESTING
+# ==========================================
+
+### 33. Admin Token ile Tekrar Test
+GET {{networkmonitor_api_HostAddress}}/api/users
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+### 34. User Token ile Tekrar Test
+GET {{networkmonitor_api_HostAddress}}/api/devices/user
+Authorization: Bearer {{userLogin.response.body.data.token}}
+
+### 35. Çıkış Yap
+POST {{networkmonitor_api_HostAddress}}/api/auth/logout
+Authorization: Bearer {{adminLogin.response.body.data.token}}
+
+# ==========================================
+# 📝 TEST SENARYOLARI NOTLARI
+# ==========================================
+
+# 🎯 ADMIN SCENARIO (5-14):
+# - Tüm sistem yönetimi
+# - Cihaz ekleme/güncelleme
+# - Kullanıcı yönetimi
+# - Raporlama
+# - Sistem izleme
+
+# 🎯 USER SCENARIO (15-22):
+# - Kendi cihazlarını yönetme
+# - Kendi loglarını görüntüleme
+# - Şifre değiştirme
+# - Sınırlı erişim testi
+
+# 🎯 COMPREHENSIVE TESTING (23-25):
+# - Filtreleme ve arama
+# - Manuel log ekleme
+# - Detaylı veri analizi
+
+# 🎯 ERROR TESTING (26-29):
+# - Güvenlik testleri
+# - Validasyon testleri
+# - Yetki kontrolü
+
+# 🎯 PERFORMANCE TESTING (30-32):
+# - Büyük veri setleri
+# - Stres testleri
+# - Çoklu işlem testleri
+
+# 💡 KULLANIM TALİMATLARI:
+# 1. Önce 1-4 arası endpoint'leri çalıştır (kullanıcı oluştur ve giriş yap)
+# 2. Admin senaryosu için 5-14 arası endpoint'leri test et
+# 3. User senaryosu için 15-22 arası endpoint'leri test et
+# 4. Hata testleri için 26-29 arası endpoint'leri test et
+# 5. Performance testleri için 30-32 arası endpoint'leri test et
+# 6. Token'lar otomatik olarak kaydedilir ve kullanılır
+# 7. Her endpoint'i "Send Request" ile test et
+# 8. Response'ları sağ panelde kontrol et

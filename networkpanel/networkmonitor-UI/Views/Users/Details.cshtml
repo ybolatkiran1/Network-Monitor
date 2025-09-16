@@ -1,0 +1,210 @@
+@model networkmonitor_UI.Dtos.UserDTOs.UserDto
+@using networkmonitor_UI.Extensions
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Kullanıcı Detayları";
+}
+
+<div class="main-content" id="mainContent">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="page-title">Kullanıcı Detayları</h1>
+            <p class="text-muted mb-0">@Model.Username kullanıcısının detaylı bilgileri</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("Index", "Users")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Geri Dön
+            </a>
+            <a href="@Url.Action("Edit", "Users", new { id = Model.Id })" class="btn btn-outline-warning">
+                <i class="fas fa-edit me-2"></i>Düzenle
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- User Profile Card -->
+    <div class="content-card mb-4">
+        <div class="content-card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-user me-2"></i>Profil Bilgileri
+            </h5>
+        </div>
+        <div class="content-card-body">
+            <div class="row">
+                <div class="col-md-3 text-center mb-4">
+                    <div class="avatar-circle user-profile-avatar mx-auto mb-3" style="width: 120px; height: 120px; font-size: 3rem;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h4 class="text-primary mb-1">@Model.Username</h4>
+                    <span class="badge bg-@(Model.Role == networkmonitor_UI.Entities.UserRole.Admin ? "danger" : "primary") fs-6">
+                        @Model.RoleText
+                    </span>
+                </div>
+                <div class="col-md-9">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Kullanıcı Adı</label>
+                            <div class="form-control-plaintext p-2 rounded">
+                                @Model.Username
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">E-posta Adresi</label>
+                            <div class="form-control-plaintext p-2 rounded">
+                                @Model.Email
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Kullanıcı Rolü</label>
+                            <div class="form-control-plaintext p-2 rounded">
+                                <span class="badge bg-@(Model.Role == networkmonitor_UI.Entities.UserRole.Admin ? "danger" : "primary")">
+                                    @Model.RoleText
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Kullanıcı ID</label>
+                            <div class="form-control-plaintext p-2 rounded">
+                                #@Model.Id
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Information -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="content-card h-100">
+                <div class="content-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Hesap Bilgileri
+                    </h5>
+                </div>
+                <div class="content-card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Kayıt Tarihi</label>
+                        <div class="form-control-plaintext p-2 rounded">
+                            <i class="fas fa-calendar-plus me-2 text-success"></i>
+                            @Model.CreatedAt.ToTurkeyTime().ToString("dd MMMM yyyy, HH:mm")
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Son Giriş Tarihi</label>
+                        <div class="form-control-plaintext p-2 rounded">
+                            @if (Model.LastLoginAt > DateTime.MinValue)
+                            {
+                                <i class="fas fa-sign-in-alt me-2 text-info"></i>
+                                @Model.LastLoginAt.ToTurkeyTime().ToString("dd MMMM yyyy, HH:mm")
+                            }
+                            else
+                            {
+                                <i class="fas fa-times-circle me-2 text-muted"></i>
+                                <span class="text-muted">Hiç giriş yapmamış</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Hesap Durumu</label>
+                        <div class="form-control-plaintext p-2 rounded">
+                            <i class="fas fa-check-circle me-2 text-success"></i>
+                            <span class="text-success">Aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="content-card h-100">
+                <div class="content-card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>İstatistikler
+                    </h5>
+                </div>
+                <div class="content-card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="stat-card stat-card-primary">
+                                <div class="stat-icon">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                                <div class="stat-number">
+                                    @{
+                                        var daysSinceCreation = (DateTime.Now - Model.CreatedAt.ToTurkeyTime()).Days;
+                                    }
+                                    @daysSinceCreation
+                                </div>
+                                <div class="stat-label">Gün Önce Kayıt</div>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="stat-card stat-card-info">
+                                <div class="stat-icon">
+                                    <i class="fas fa-user-tag fa-2x"></i>
+                                </div>
+                                <div class="stat-number">
+                                    @(Model.Role == networkmonitor_UI.Entities.UserRole.Admin ? "Admin" : "User")
+                                </div>
+                                <div class="stat-label">Yetki Seviyesi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="content-card">
+        <div class="content-card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-tools me-2"></i>Hızlı İşlemler
+            </h5>
+        </div>
+        <div class="content-card-body">
+            <div class="row quick-actions">
+                <div class="col-md-6 mb-3">
+                    <a href="@Url.Action("Edit", "Users", new { id = Model.Id })" class="btn btn-outline-warning w-100">
+                        <i class="fas fa-edit me-2"></i>Bilgileri Düzenle
+                    </a>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <form method="post" action="@Url.Action("Delete", "Users")" style="display: inline;" onsubmit="return confirm('@Model.Username kullanıcısını silmek istediğinizden emin misiniz?\n\nBu işlem geri alınamaz!');">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-outline-danger w-100">
+                            <i class="fas fa-trash me-2"></i>Kullanıcıyı Sil
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Sayfa yüklendiğinde animasyonları başlat
+document.addEventListener('DOMContentLoaded', function() {
+    // Stat kartlarına hover efekti ekle
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>

@@ -1,0 +1,179 @@
+@using networkmonitor_UI.Extensions
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Raporlar</h1>
+        <div class="current-time">
+            <i class="fas fa-clock me-2 text-primary"></i>
+            <span id="currentTime" class="fw-bold"></span>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+
+
+
+
+
+
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="stat-card stat-card-warning">
+            <div class="stat-card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="stat-label">Excel</div>
+                        <div class="stat-number">Export</div>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fas fa-file-excel fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button class="btn btn-warning btn-sm w-100" data-bs-toggle="modal" data-bs-target="#exportModal">
+                        <i class="fas fa-download me-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+@{
+    var roleStr = Context.Session.GetString("role") ?? string.Empty; var isAdmin = string.Equals(roleStr, "Admin", StringComparison.OrdinalIgnoreCase);
+} 
+<div class="content-card mb-4">
+    <div class="content-card-body">
+        <h5 class="card-title mb-3">
+            <i class="fas fa-bolt me-2 text-warning"></i>
+            Hızlı İşlemler
+        </h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="d-grid gap-2">
+                    <a href="@Url.Action("Index", "Devices")" class="btn btn-outline-primary">
+                        <i class="fas fa-server me-2"></i>Cihaz Yönetimi
+                    </a>
+                    @if (isAdmin){
+                        <a href="@Url.Action("Index", "Logs")" class="btn btn-outline-info">
+                            <i class="fas fa-list-alt me-2"></i>Log Görüntüleme
+                        </a>
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-grid gap-2">
+                    @if (isAdmin) {<a href="@Url.Action("Index", "Users")" class="btn btn-outline-success"><i class="fas fa-users me-2"></i>Kullanıcı Yönetimi</a>}
+                    <a href="@Url.Action("Index", "Monitoring")" class="btn btn-outline-warning">
+                        <i class="fas fa-eye me-2"></i>Canlı İzleme
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Summary -->
+<div class="content-card">
+    <div class="content-card-body">
+        <h5 class="card-title mb-3">
+            <i class="fas fa-history me-2 text-info"></i>
+            Son Aktiviteler
+        </h5>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center p-3">
+                    <i class="fas fa-sign-in-alt fa-2x text-success mb-2"></i>
+                    <h6>Son Giriş</h6>
+                                            <p class="text-muted">@DateTimeExtensions.NowTurkey().AddHours(-2).ToString("HH:mm")</p>
+                </div>
+            </div>
+           
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Log Export</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="@Url.Action("ExportLogsToExcel", "Reports")" method="get">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="fromDate" class="form-label">Başlangıç Tarihi</label>
+                                <input type="date" class="form-control" id="fromDate" name="fromDate" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="toDate" class="form-label">Bitiş Tarihi</label>
+                                <input type="date" class="form-control" id="toDate" name="toDate" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Seçilen tarih aralığındaki loglar Excel formatında indirilecektir.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-download me-2"></i>Excel İndir
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update current time
+function updateTime() {
+    const now = new Date();
+    const timeString = now.toLocaleString('tr-TR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    document.getElementById('currentTime').textContent = timeString;
+}
+
+// Update time every second
+setInterval(updateTime, 1000);
+updateTime();
+
+// Set default dates for export
+document.addEventListener('DOMContentLoaded', function() {
+    const fromDate = document.getElementById('fromDate');
+    const toDate = document.getElementById('toDate');
+    
+    if (fromDate && toDate) {
+        const defaultFromDate = new Date();
+        defaultFromDate.setDate(defaultFromDate.getDate() - 7);
+        fromDate.value = defaultFromDate.toISOString().split('T')[0];
+        toDate.value = new Date().toISOString().split('T')[0];
+    }
+});
+</script>

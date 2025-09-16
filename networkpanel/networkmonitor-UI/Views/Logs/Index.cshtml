@@ -1,0 +1,564 @@
+@model networkmonitor_UI.Dtos.PaginatedResponse<networkmonitor_UI.Dtos.DeviceLogDto>
+@using networkmonitor_UI.Extensions
+@{
+    ViewData["Title"] = "Log Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Log Yönetimi</h1>
+        <div class="current-time">
+            <i class="fas fa-clock me-2 text-primary"></i>
+            <span id="currentTime" class="fw-bold"></span>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            @ViewBag.Error
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-filter me-2"></i>
+                Filtreler
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="fromDate" class="form-label">Başlangıç Tarihi</label>
+                    <input type="date" class="form-control" id="fromDate" name="fromDate" />
+                </div>
+                <div class="col-md-3">
+                    <label for="toDate" class="form-label">Bitiş Tarihi</label>
+                    <input type="date" class="form-control" id="toDate" name="toDate" />
+                </div>
+                <div class="col-md-2">
+                    <label for="eventType" class="form-label">Olay Tipi</label>
+                    <select class="form-select" id="eventType" name="eventType">
+                        <option value="">Tümü</option>
+                        <option value="DeviceOnline">Cihaz Çevrimiçi</option>
+                        <option value="DeviceOffline">Cihaz Çevrimdışı</option>
+                        <option value="UserLogin">Kullanıcı Girişi</option>
+                        <option value="UserLogout">Kullanıcı Çıkışı</option>
+                        <option value="DeviceAdded">Cihaz Eklendi</option>
+                        <option value="DeviceUpdated">Cihaz Güncellendi</option>
+                        <option value="DeviceDeleted">Cihaz Silindi</option>
+                        <option value="DevicePing">Cihaz Ping</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="pageSize" class="form-label">Sayfa Boyutu</label>
+                    <select class="form-select" id="pageSize" name="pageSize">
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end button-container">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search me-2"></i>Filtrele
+                    </button>
+                    <a href="@Url.Action("Index", "Logs")" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Temizle
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list-alt me-2"></i>
+                Sistem Logları
+            </h5>
+            <div class="admin-only">
+                <a href="@Url.Action("Recent", "Logs")" class="btn btn-info btn-sm">
+                    <i class="fas fa-clock me-2"></i>Son Aktiviteler
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            @if (Model?.Items != null && Model.Items.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th class="text-dark">Tarih</th>
+                                <th class="text-dark">Olay Tipi</th>
+                                <th class="text-dark">Detay</th>
+                                <th class="text-dark">Cihaz</th>
+                                <th class="text-dark">Kullanıcı</th>
+                                <th class="text-dark">IP Adresi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-light text-dark">
+                                            @log.Timestamp.ToTurkeyTime().ToString("dd.MM.yyyy HH:mm:ss")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(log.EventType switch {
+                                            networkmonitor_UI.Entities.LogEventType.DeviceOnline => "bg-success",
+                                            networkmonitor_UI.Entities.LogEventType.DeviceOffline => "bg-danger",
+                                            networkmonitor_UI.Entities.LogEventType.UserLogin => "bg-info",
+                                            networkmonitor_UI.Entities.LogEventType.UserLogout => "bg-warning",
+                                            networkmonitor_UI.Entities.LogEventType.DeviceAdded => "bg-success",
+                                            networkmonitor_UI.Entities.LogEventType.DeviceUpdated => "bg-warning",
+                                            networkmonitor_UI.Entities.LogEventType.DeviceDeleted => "bg-danger",
+                                            networkmonitor_UI.Entities.LogEventType.DevicePing => "bg-primary",
+                                            _ => "bg-secondary"
+                                        })">
+                                            @(log.EventType switch {
+                                                networkmonitor_UI.Entities.LogEventType.DeviceOnline => "Çevrimiçi",
+                                                networkmonitor_UI.Entities.LogEventType.DeviceOffline => "Çevrimdışı",
+                                                networkmonitor_UI.Entities.LogEventType.UserLogin => "Giriş",
+                                                networkmonitor_UI.Entities.LogEventType.UserLogout => "Çıkış",
+                                                networkmonitor_UI.Entities.LogEventType.DeviceAdded => "Eklendi",
+                                                networkmonitor_UI.Entities.LogEventType.DeviceUpdated => "Güncellendi",
+                                                networkmonitor_UI.Entities.LogEventType.DeviceDeleted => "Silindi",
+                                                networkmonitor_UI.Entities.LogEventType.DevicePing => "Ping",
+                                                _ => "Bilinmeyen"
+                                            })
+                                        </span>
+                                    </td>
+                                    <td class="text-dark">@log.Details</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.DeviceHostname))
+                                        {
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-server me-1"></i>@log.DeviceHostname
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.Username))
+                                        {
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-user me-1"></i>@log.Username
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.DeviceIpAddress))
+                                        {
+                                            <code>@log.DeviceIpAddress</code>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                @if (Model.TotalPages > 1)
+                {
+                    <nav aria-label="Log sayfaları">
+                        <ul class="pagination justify-content-center">
+                            @if (Model.HasPreviousPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="#" onclick="goToPage(@(Model.PageNumber - 1))">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </a>
+                                </li>
+                            }
+
+                            @for (int i = Math.Max(1, Model.PageNumber - 2); i <= Math.Min(Model.TotalPages, Model.PageNumber + 2); i++)
+                            {
+                                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                    <a class="page-link" href="#" onclick="goToPage(@i)">@i</a>
+                                </li>
+                            }
+
+                            @if (Model.HasNextPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="#" onclick="goToPage(@(Model.PageNumber + 1))">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+
+                    <div class="text-center text-muted">
+                        Toplam @Model.TotalCount kayıt, @Model.TotalPages sayfa
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-list-alt fa-3x mb-3"></i>
+                    <p>Henüz log kaydı bulunmuyor</p>
+                </div>
+            }
+        </div>
+    </div>
+
+<style>
+/* Table styling to ensure text visibility */
+.table {
+    color: #333 !important;
+}
+
+.table th {
+    color: #333 !important;
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+.table td {
+    color: #333 !important;
+    vertical-align: middle;
+}
+
+/* Force text color for all table content */
+.table tbody tr td,
+.table tbody tr td *,
+.table tbody tr td span,
+.table tbody tr td code {
+    color: #333 !important;
+}
+
+/* Specific styling for different content types */
+.table tbody tr td .badge {
+    color: inherit !important;
+}
+
+.table tbody tr td .text-muted {
+    color: #6c757d !important;
+}
+
+/* Override any inherited white text - AGGRESSIVE OVERRIDE */
+.table tbody tr td,
+.table tbody tr td *,
+.table tbody tr td span,
+.table tbody tr td code,
+.table tbody tr td .badge:not(.bg-light),
+.table tbody tr td .badge.bg-light,
+.table tbody tr td .badge.bg-light * {
+    color: #333 !important;
+}
+
+/* Force all text in table to be dark */
+.table tbody tr td {
+    color: #333 !important;
+}
+
+.table tbody tr td * {
+    color: #333 !important;
+}
+
+/* Specific override for any white text */
+.table tbody tr td span:not(.badge),
+.table tbody tr td code,
+.table tbody tr td .text-muted {
+    color: #333 !important;
+}
+
+/* Ensure badge text is visible */
+.badge.bg-light {
+    color: #333 !important;
+}
+
+.badge.bg-success,
+.badge.bg-danger,
+.badge.bg-info,
+.badge.bg-primary,
+.badge.bg-secondary {
+    color: white !important;
+}
+
+.badge.bg-warning {
+    color: #212529 !important;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.075);
+}
+
+/* Badge styling */
+.badge {
+    font-size: 0.875rem;
+}
+
+.badge.bg-light {
+    background-color: #f8f9fa !important;
+    color: #333 !important;
+    border: 1px solid #dee2e6;
+}
+
+/* Event type badges */
+.badge.bg-success {
+    background-color: #28a745 !important;
+    color: white !important;
+}
+
+.badge.bg-danger {
+    background-color: #dc3545 !important;
+    color: white !important;
+}
+
+.badge.bg-info {
+    background-color: #17a2b8 !important;
+    color: white !important;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
+}
+
+.badge.bg-primary {
+    background-color: #007bff !important;
+    color: white !important;
+}
+
+.badge.bg-secondary {
+    background-color: #6c757d !important;
+    color: white !important;
+}
+
+/* Code styling for IP addresses */
+code {
+    background-color: #f8f9fa;
+    color: #e83e8c;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+}
+
+/* Text muted styling */
+.text-muted {
+    color: #6c757d !important;
+}
+
+/* Card styling */
+.card {
+    border: 1px solid #e3e6f0;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.card-title {
+    color: #333 !important;
+    margin-bottom: 0;
+}
+
+/* Form styling */
+.form-label {
+    color: #333 !important;
+    font-weight: 500;
+}
+
+.form-control, .form-select {
+    border-color: #d1d3e2;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #bac8f3;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+/* Button styling */
+.btn {
+    transition: all 0.15s ease-in-out;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Form button alignment - FIXED */
+.d-flex.align-items-end {
+    justify-content: flex-start !important;
+    gap: 0.5rem !important;
+    width: 100% !important;
+}
+
+.d-flex.align-items-end .btn {
+    flex: 0 0 auto !important;
+    margin-right: 0.5rem !important;
+}
+
+.d-flex.align-items-end .btn:last-child {
+    margin-right: 0 !important;
+}
+
+/* Override any Bootstrap flexbox issues */
+.col-md-2.d-flex.align-items-end {
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+}
+
+/* Force button container to left align */
+.col-md-2.d-flex.align-items-end > * {
+    margin-left: 0 !important;
+    margin-right: 0.5rem !important;
+}
+
+.col-md-2.d-flex.align-items-end > *:last-child {
+    margin-right: 0 !important;
+}
+
+/* Specific button container styling */
+.button-container {
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+.button-container .btn {
+    margin-left: 0 !important;
+    margin-right: 0.5rem !important;
+}
+
+.button-container .btn:last-child {
+    margin-right: 0 !important;
+}
+
+/* Pagination styling */
+.pagination .page-link {
+    color: #5a5c69;
+    border-color: #e3e6f0;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #4e73df;
+    border-color: #4e73df;
+    color: white;
+}
+
+.pagination .page-link:hover {
+    color: #2e59d9;
+    background-color: #eaecf4;
+    border-color: #d1d3e2;
+}
+</style>
+
+<script>
+    // Update current time
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleString('tr-TR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('currentTime').textContent = timeString;
+    }
+
+    // Set selected values for form fields
+    function setSelectedValues() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Set event type
+        const eventType = urlParams.get('eventType');
+        if (eventType) {
+            const eventTypeSelect = document.getElementById('eventType');
+            if (eventTypeSelect) {
+                eventTypeSelect.value = eventType;
+            }
+        }
+        
+        // Set page size
+        const pageSize = urlParams.get('pageSize');
+        if (pageSize) {
+            const pageSizeSelect = document.getElementById('pageSize');
+            if (pageSizeSelect) {
+                pageSizeSelect.value = pageSize;
+            }
+        }
+        
+        // Set date values
+        const fromDate = urlParams.get('fromDate');
+        if (fromDate) {
+            const fromDateInput = document.getElementById('fromDate');
+            if (fromDateInput) {
+                fromDateInput.value = fromDate;
+            }
+        }
+        
+        const toDate = urlParams.get('toDate');
+        if (toDate) {
+            const toDateInput = document.getElementById('toDate');
+            if (toDateInput) {
+                toDateInput.value = toDate;
+            }
+        }
+    }
+
+    // Navigate to specific page
+    function goToPage(pageNumber) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('pageNumber', pageNumber);
+        
+        // Preserve other parameters
+        const eventType = document.getElementById('eventType').value;
+        if (eventType) {
+            urlParams.set('eventType', eventType);
+        }
+        
+        const pageSize = document.getElementById('pageSize').value;
+        if (pageSize) {
+            urlParams.set('pageSize', pageSize);
+        }
+        
+        const fromDate = document.getElementById('fromDate').value;
+        if (fromDate) {
+            urlParams.set('fromDate', fromDate);
+        }
+        
+        const toDate = document.getElementById('toDate').value;
+        if (toDate) {
+            urlParams.set('toDate', toDate);
+        }
+        
+        window.location.href = window.location.pathname + '?' + urlParams.toString();
+    }
+
+    // Update time every second
+    setInterval(updateTime, 1000);
+    
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        updateTime(); // Initial call
+        setSelectedValues(); // Set form values
+    });
+</script>

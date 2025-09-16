@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Panel - Ağ İzleme Paneli</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light me-3" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-network-wired me-2 text-primary"></i>
+                Ağ İzleme Paneli
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <div class="avatar-circle me-2">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span id="currentUser">Admin</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="profile.html">
+                            <i class="fas fa-user me-2"></i>Profil
+                        </a></li>
+                        <li><a class="dropdown-item" href="settings.html">
+                            <i class="fas fa-cog me-2"></i>Ayarlar
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Çıkış
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5 class="text-white mb-0">Menü</h5>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="dashboard.html">
+                <i class="fas fa-tachometer-alt me-3"></i>Ana Panel
+            </a>
+            <a class="nav-link" href="devices.html">
+                <i class="fas fa-server me-3"></i>Cihaz Yönetimi
+            </a>
+            <a class="nav-link" href="myDevices.html">
+                <i class="fas fa-desktop me-3"></i>Cihazlarım
+            </a>
+            <a class="nav-link" href="users.html">
+                <i class="fas fa-users me-3"></i>Kullanıcı Yönetimi
+            </a>
+            <a class="nav-link" href="logs.html">
+                <i class="fas fa-list-alt me-3"></i>Log Yönetimi
+            </a>
+            <a class="nav-link" href="monitoring.html">
+                <i class="fas fa-eye me-3"></i>Canlı İzleme
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="page-title">Ana Panel</h1>
+            <div class="current-time">
+                <i class="fas fa-clock me-2 text-primary"></i>
+                <span id="currentTime" class="fw-bold"></span>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="stat-card stat-card-primary">
+                    <div class="stat-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <div class="stat-label">Toplam Cihaz</div>
+                                <div class="stat-number">24</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-server fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="stat-card stat-card-success">
+                    <div class="stat-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <div class="stat-label">Online Cihaz</div>
+                                <div class="stat-number">18</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="stat-card stat-card-danger">
+                    <div class="stat-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <div class="stat-label">Offline Cihaz</div>
+                                <div class="stat-number">6</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-times-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6 mb-3">
+                <div class="stat-card stat-card-info">
+                    <div class="stat-card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-grow-1">
+                                <div class="stat-label">Aktif Kullanıcı</div>
+                                <div class="stat-number">8</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-users fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Notifications -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <i class="fas fa-bell me-2 text-warning pulse"></i>
+                        <h5 class="mb-0">Gerçek Zamanlı Bildirimler</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Server-01</strong> yeniden online oldu
+                            <small class="ms-2 text-muted">2 dakika önce</small>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Router-03</strong> yüksek ping süresi: 250ms
+                            <small class="ms-2 text-muted">5 dakika önce</small>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-times-circle me-2"></i>
+                            <strong>Switch-02</strong> bağlantısı kesildi
+                            <small class="ms-2 text-muted">10 dakika önce</small>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Logs -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h5 class="mb-0">Ağ Trafiği (Son 24 Saat)</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <canvas id="networkChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="content-card">
+                    <div class="content-card-header">
+                        <h5 class="mb-0">Son Loglar</h5>
+                    </div>
+                    <div class="content-card-body">
+                        <div class="log-item">
+                            <span class="badge bg-success me-2">INFO</span>
+                            <span class="log-time">14:35</span>
+                            <span class="log-message">User admin giriş yaptı</span>
+                        </div>
+                        <div class="log-item">
+                            <span class="badge bg-warning me-2">WARN</span>
+                            <span class="log-time">14:30</span>
+                            <span class="log-message">Router-03 ping süresi uzun</span>
+                        </div>
+                        <div class="log-item">
+                            <span class="badge bg-danger me-2">ERROR</span>
+                            <span class="log-time">14:25</span>
+                            <span class="log-message">Switch-02 bağlantısı kesildi</span>
+                        </div>
+                        <div class="log-item">
+                            <span class="badge bg-success me-2">INFO</span>
+                            <span class="log-time">14:20</span>
+                            <span class="log-message">Server-01 yeniden başlatıldı</span>
+                        </div>
+                        <div class="log-item">
+                            <span class="badge bg-info me-2">DEBUG</span>
+                            <span class="log-time">14:15</span>
+                            <span class="log-message">Sistem kontrolü tamamlandı</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="assets/js/script.js"></script>
+    <script>
+        // Check login status
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // Update current user
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('currentUser').textContent = currentUser;
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('currentUser');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Update current time
+        function updateCurrentTime() {
+            const currentTimeElement = document.getElementById('currentTime');
+            if (currentTimeElement) {
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('tr-TR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                currentTimeElement.textContent = timeString;
+            }
+        }
+
+        // Update time every second
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+
+        // Setup sidebar toggle
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+
+        // Setup chart
+        document.addEventListener('DOMContentLoaded', function() {
+            const networkChartCanvas = document.getElementById('networkChart');
+            if (networkChartCanvas) {
+                const ctx = networkChartCanvas.getContext('2d');
+                
+                const labels = [];
+                const data = [];
+                
+                for (let i = 23; i >= 0; i--) {
+                    const time = new Date();
+                    time.setHours(time.getHours() - i);
+                    labels.push(time.getHours() + ':00');
+                    data.push(Math.floor(Math.random() * 100) + 20);
+                }
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Ağ Trafiği (Mbps)',
+                            data: data,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#6366f1',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#f8fafc',
+                                    font: { size: 12 }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                                ticks: { color: '#94a3b8', maxTicksLimit: 8 }
+                            },
+                            y: {
+                                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                                ticks: { color: '#94a3b8' }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
